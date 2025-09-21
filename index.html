@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CueBoard - Your words, not AI fluff. Surfaced when you need them.</title>
+<meta content="Interview prep software that surfaces your notes in real-time. Speech-triggered assistant for job seekers. Real-time notes app with voice activation. Never go blank in interviews again." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #f59e0b;
+            --primary-dark: #d97706;
+            --primary-light: #fbbf24;
+            --secondary: #f4d06f;
+            --logo-blue: #2f4396;
+            --background: #ffffff;
+            --surface: #fffbeb;
+            --surface-elevated: #ffffff;
+            --text-primary: #2f4396;
+            --text-secondary: #4a5bb8;
+            --text-muted: #8b93c7;
+            --border: #f3f4f6;
+            --border-light: #f9fafb;
+            --success: #10b981;
+            --gradient: linear-gradient(135deg, #f59e0b 0%, #f4d06f 100%);
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--background);
+            min-height: 100vh;
+            font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-light);
+            padding: 16px 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: #f4d06f;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+        
+        .logo-icon svg {
+            width: 40px;
+            height: 40px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+        
+        .nav-link:active {
+            transform: translateY(0);
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 120px 0 80px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: radial-gradient(ellipse at top, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .hero-badge .badge-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--logo-blue) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .hero-description {
+            font-size: 18px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 48px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* How it works */
+        .how-it-works {
+    text-align: center;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px;
+            margin: 64px 0;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .how-it-works::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+        }
+        
+        .how-it-works h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .steps {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+        
+        .step {
+            width: 100%;
+            max-width: 750px;
+            min-height: 130px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 24px;
+            background: var(--background);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        
+        .step:hover {
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-1px);
+        }
+        
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--gradient);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .step-content h3 {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .step-content p {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+        
+        .tagline {
+            text-align: center;
+            margin: 80px 0 64px;
+        }
+        
+        .tagline h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .tagline p {
+            color: var(--text-secondary);
+        }
+        
+        /* CTA Section */
+        .cta-section {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 64px 48px;
+            text-align: center;
+            margin: 64px 0;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.05) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .cta-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .cta-section h2 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        
+        .cta-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+        
+        .email-signup {
+            max-width: 480px;
+            margin: 0 auto 32px;
+            display: flex;
+            gap: 12px;
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .email-input {
+            flex: 1;
+            border: none;
+            padding: 16px 20px;
+            font-size: 16px;
+            background: transparent;
+            outline: none;
+            color: var(--text-primary);
+        }
+        
+        .email-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .email-submit {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        
+        .email-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--surface);
+            border-color: var(--primary-light);
+            transform: translateY(-1px);
+        }
+        
+        .cta-note {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 24px;
+        }
+        
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-light);
+            padding: 48px 0;
+            text-align: center;
+            background: var(--surface);
+        }
+        
+        .footer-content {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        /* Product Demo Section */
+        .product-demo {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px;
+            margin: 48px 0;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .demo-placeholder {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .demo-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .demo-placeholder h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+        
+        .demo-placeholder p {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+        
+        .demo-coming-soon {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        /* Why We Built This Section */
+        .why-built {
+            text-align: center;
+            margin: 64px 0;
+            padding: 48px;
+            background: rgba(245, 158, 11, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(245, 158, 11, 0.1);
+        }
+        
+        .why-built h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+        
+        .why-built p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .why-built em {
+            color: var(--primary);
+            font-style: normal;
+            font-weight: 600;
+        }
+        
+        /* Why CueBoard Section */
+        .why-cueboard {
+            margin: 64px 0;
+            text-align: center;
+        }
+        
+        .why-cueboard h2 {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 48px;
+        }
+        
+        .principles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+            margin-top: 48px;
+        }
+        
+        .principle {
+            text-align: center;
+            padding: 32px 24px;
+        }
+        
+        .principle-icon {
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+        
+        .principle h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+        
+        .principle p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        /* Social Proof Bar */
+        .social-proof-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin: 32px 0;
+            padding: 16px 24px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .social-count {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .share-btn {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        
+        .share-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Social Proof Section */
+        .social-proof {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 48px;
+            margin: 64px 0;
+            text-align: center;
+        }
+        
+        .proof-intro {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            font-style: italic;
+        }
+        
+        .testimonial {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .testimonial blockquote {
+            font-size: 20px;
+            font-style: italic;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+        
+        .testimonial cite {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 20px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .hero {
+                padding: 80px 0 60px;
+            }
+            
+            .how-it-works {
+    text-align: center;
+                padding: 32px 24px;
+                margin: 48px 0;
+            }
+            
+            .cta-section {
+                padding: 48px 24px;
+                margin: 48px 0;
+            }
+            
+            .email-signup {
+                flex-direction: column;
+                gap: 8px;
+                padding: 6px;
+            }
+            
+            .email-input {
+                text-align: left;
+                padding: 18px 20px;
+                font-size: 16px;
+            }
+            
+            .email-submit {
+                padding: 18px 24px;
+                font-size: 16px;
+            }
+            
+            .social-proof-bar {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+            
+            .principles {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hero-content > * {
+            animation: fadeInUp 0.8s ease forwards;
+            opacity: 0;
+        }
+        
+        .hero-content > *:nth-child(1) { animation-delay: 0.1s; }
+        .hero-content > *:nth-child(2) { animation-delay: 0.2s; }
+        .hero-content > *:nth-child(3) { animation-delay: 0.3s; }
+        .hero-content > *:nth-child(4) { animation-delay: 0.4s; }
+        .hero-content > *:nth-child(5) { animation-delay: 0.5s; }
+    </style>
+</head>
+<body>
+<!-- Header -->
+<header>
+<div class="container">
+<div class="header-content">
+<a class="logo" href="#">
+<div class="logo-icon">
+<svg height="40" viewbox="0 0 100 100" width="40" xmlns="http://www.w3.org/2000/svg">
+<!-- Yellow cue card background -->
+<rect fill="#f4d06f" height="80" rx="8" width="70" x="15" y="10"></rect>
+<!-- Orange text lines -->
+<rect fill="#f59e0b" height="4" rx="2" width="30" x="25" y="25"></rect>
+<rect fill="#f59e0b" height="4" rx="2" width="25" x="25" y="35"></rect>
+<rect fill="#f59e0b" height="8" rx="4" width="35" x="25" y="50"></rect>
+<!-- Blue cursor/pointer -->
+<path d="M60 45 L75 35 L75 40 L85 40 L85 50 L75 50 L75 55 Z" fill="#2f4396"></path>
+<!-- Sparkle effects -->
+<circle cx="70" cy="25" fill="#f59e0b" r="2"></circle>
+<circle cx="75" cy="30" fill="#f59e0b" r="1.5"></circle>
+</svg>
+</div>
+                    CueBoard
+                </a>
+<nav class="nav-links">
+<a class="nav-link" href="#how-it-works">How it works</a>
+<a class="nav-link" href="#why-we-built">About</a>
+<a class="nav-link" href="#early-access">Get Early Access</a>
+<a class="nav-link" href="mailto:hello@getcueboard.com">Contact</a>
+</nav>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main>
+<div class="container">
+<!-- Hero Section -->
+<section class="hero">
+<div class="hero-content">
+<div class="hero-badge">
+<div class="badge-dot"></div>
+                        Coming soon
+                    </div>
+<h1>The interview prep tool that never lets you blank</h1>
+<p class="hero-subtitle">Your words, not AI fluff. Surfaced when you need them.</p><p class="hero-description">CueBoard is the first voice-activated cue card system built for high-stakes conversations.</p>
+<!-- Product Demo Section -->
+<div class="product-demo">
+<div class="demo-placeholder">
+<div class="demo-icon">🎬</div>
+<h3>See CueBoard in action</h3>
+<p>Watch how it quietly surfaces your prep in real-time</p>
+<div class="demo-coming-soon">Coming soon</div>
+</div>
+</div>
+<!-- How it works -->
+<div class="how-it-works" id="how-it-works">
+<h2 style="justify-content: center; display: flex; align-items: center;"><span>🚀</span> How it works</h2>
+<div class="steps">
+<div class="step">
+<div class="step-number">1</div>
+<div class="step-content">
+<h3>Before the call</h3>
+<p>Upload your notes from Google Docs</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">2</div>
+<div class="step-content">
+<h3>During the call</h3>
+<p>Say a trigger phrase like "growth strategy" — CueBoard listens and responds instantly</p>
+</div>
+</div>
+<div class="step">
+<div class="step-number">3</div>
+<div class="step-content">
+<h3>Stay on track</h3>
+<p>Your talking points appear in a calm, floating window. Each word highlights as you speak.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Why We Built This Section -->
+<div class="why-built" id="why-we-built">
+<h2>Why we built CueBoard</h2>
+<p>It's not a prep problem. It's a recall problem. So we built CueBoard to surface <em>your own words</em> exactly when you need them.</p>
+</div>
+<!-- Why CueBoard Section -->
+<div class="why-cueboard">
+<h2>Why CueBoard wins</h2>
+<p class="hero-description" style="margin-top: 10px;">Built for high-stakes conversations. Designed for anyone who's ever gone blank in a moment that mattered.</p>
+<p class="hero-description" style="margin-top: 10px;">This isn’t just another tool. It’s the start of a new category.</p>
+<div class="principles">
+<div class="principle">
+<div class="principle-icon">✍️</div>
+<h3>Your words, not a robot's</h3>
+<p>We surface what you wrote. No AI-generated fluff that makes you sound robotic.</p>
+</div>
+<div class="principle">
+<div class="principle-icon">🧘</div>
+<h3>Calm, non-distracting UI</h3>
+<p>Designed to reduce anxiety, not add to it. Clean interface that stays out of your way.</p>
+</div>
+<div class="principle">
+<div class="principle-icon">⚡</div>
+<h3>Speed and reliability</h3>
+<p>No lag. No guesswork. It works when you need it.</p>
+</div>
+</div>
+</div>
+<!-- Social Proof Section -->
+<div class="social-proof">
+<p class="proof-intro">Loved by job seekers, sales professionals, and anyone who prepares for high-stakes conversations</p>
+<div class="testimonial">
+<blockquote>"I used to scramble through messy notes during interviews. CueBoard helped me sound like the most prepared, present version of myself."</blockquote>
+<cite>— Sarah M., Marketing Manager</cite>
+</div>
+</div>
+
+</div>
+</section>
+<!-- CTA Section -->
+<section class="cta-section" id="early-access">
+<div class="cta-content">
+<h2>Get early access</h2>
+<p class="cta-subtitle">We're onboarding our first 250 users. Sign up to get early access and shape the product.</p>
+<!-- Social Sharing Bar -->
+<div class="social-proof-bar">
+<span class="social-count">👀 34 job seekers joined this week.</span>
+<button class="share-btn" onclick="shareWithFriend()">Share with a friend →</button>
+</div>
+<section aria-label="Early access signup"><form action="https://formspree.io/f/xwpqngky" class="email-signup" method="POST" onsubmit="">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px; background-color: #ffffff; border-radius: 10px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.05); max-width: 500px; margin: auto;">
+<input aria-label="Email input" name="email" placeholder="Enter your email" required="" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px;" type="email"/>
+<button aria-label="Submit button" class="email-submit" type="submit">Send</button>
+</div>
+</form></section>
+<p class="cta-note">Be among the first to know when CueBoard launches</p>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer -->
+<footer>
+<div class="container">
+<div class="footer-content">
+<div class="footer-links">
+
+
+
+</div>
+<p>© 2025 CueBoard. Built for humans who prepare.</p>
+</div>
+</div>
+</footer>
+
+<script>
+  const form = document.querySelector("form");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const formData = new FormData(form);
+    fetch(form.action, {
+      method: "POST",
+      body: formData,
+      headers: {
+        'Accept': 'application/json'
+      }
+    }).then(response => {
+      form.innerHTML = "<p style='text-align:center;font-weight:600;color:#2f4396;'>You're in! We'll be in touch soon.</p>";
+    }).catch(error => {
+      form.innerHTML = "<p style='text-align:center;font-weight:600;color:#f59e0b;'>Oops. Something went wrong. Try again?</p>";
+    });
+  });
+</script>
+</body>
+
+</html>
